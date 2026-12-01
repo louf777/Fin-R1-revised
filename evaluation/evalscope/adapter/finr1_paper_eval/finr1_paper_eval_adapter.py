@@ -120,39 +120,28 @@ class AnswerVerdict(BaseModel):
 @register_benchmark(
     BenchmarkMeta(
         name='finr1_paper_eval',
-        pretty_name='Fin-R1 Paper Evaluation',
+        pretty_name='Fin-R1 Evaluation',
         dataset_id='finr1_paper_eval_data',
         tags=[Tags.CUSTOM, Tags.REASONING, Tags.QA],
         description="""
 ## Overview
 
-Fin-R1 Paper Evaluation reproduces the five-dataset evaluation protocol reported in the Fin-R1 technical report and JASA manuscript: FinQA, ConvFinQA, Ant-Finance, TFNS, and Finance-Instruct-500k.
+Five-dataset evaluation: FinQA, ConvFinQA, Ant-Finance, TFNS, and Finance-Instruct-500k.
 
-## Task Description
+## Task
 
-- **Task Type**: Financial question answering, numerical reasoning, classification, and instruction following
-- **Input**: Dataset-specific financial questions with their required context, tables, choices, or system instruction
-- **Output**: A reasoned response in Fin-R1's `<think>...</think><answer>...</answer>` format
-- **Domain**: Finance
+- Financial QA / numerical reasoning / classification / instruction following
+- Model output format: `<think>...</think><answer>...</answer>`
+- Up to 1000 prepared examples per subset (see `data/eval/manifest.json`)
 
-## Key Features
+## Scoring
 
-- Uses at most 1,000 deterministically sampled examples per dataset, matching the paper's evaluation scale
-- Uses a cleaned 10% deterministic holdout from the requested Finance_instruct_SFT.json before selecting 1,000 examples
-- Removes duplicate prompts and entire prompt groups with conflicting final references from the Finance-Instruct source
-- Extracts Finance-Instruct references from the last boxed value in the final answer block without retaining chain-of-thought
-- Uses deterministic label scoring for Ant-Finance and TFNS, and answer-equivalence judging for open-ended datasets
-- Keeps native IDs, source splits, sampling strata, and prompt hashes in the prepared data manifest
-
-## Evaluation Notes
-
-- Primary metric: answer accuracy on a 0-100 percent reporting scale
-- Ant-Finance and TFNS use deterministic label matching; the other subsets use the paper's Figure 10 answer-equivalence prompt
-- The recommended judge is Qwen2.5-72B-Instruct with temperature 0
-- The paper does not disclose exact Finance-Instruct sample IDs; the preparation script fixes seed 42 and uses seeded SHA-256 ranking after prompt-level cleaning (not stratified sampling)
-- Training must use Finance_instruct_SFT_train.json / Ant_Finance_SFT_train.json / TFNS_SFT_train.json so the evaluation holdout and overlaps are excluded; otherwise Finance-Instruct/Ant scores are not held-out
-- Invalid judge replies are excluded by EvalScope and reduce the reported `Num`; verify that `Num` equals the prepared sample count before using a score
+- Primary metric: accuracy
+- Ant-Finance / TFNS: deterministic label match
+- Other subsets: LLM answer-equivalence judge (recommended: Qwen2.5-72B-Instruct, temperature 0)
+- Invalid judge replies reduce reported `Num`; require `Num` to match the prepared count
 - Keep judge max_tokens well below the judge server max_model_len (default 512 vs 8192)
+- Train with the decontaminated `*_train.json` files registered in `data/sft/dataset_info.json`
 """,
         subset_list=SUBSETS,
         metric_list=['accuracy'],
@@ -166,7 +155,7 @@ Fin-R1 Paper Evaluation reproduces the five-dataset evaluation protocol reported
     )
 )
 class FinR1PaperEvalAdapter(DefaultDataAdapter):
-    """Score prepared Fin-R1 paper subsets with deterministic labels or answer-equivalence judging."""
+    """Score prepared Fin-R1 subsets with deterministic labels or answer-equivalence judging."""
 
     scoring_policy = ScoringPolicy.JUDGE_ONLY
 
@@ -201,7 +190,7 @@ class FinR1PaperEvalAdapter(DefaultDataAdapter):
         return prediction.strip()
 
     def judge_definition(self, context: JudgeContext) -> JudgeDefinition:
-        """Declare the paper's binary semantic answer-equivalence judgment."""
+        """Declare binary semantic answer-equivalence judgment."""
         benchmark = str((context.task_state.metadata or {}).get('benchmark', ''))
         allowed = DETERMINISTIC_LABELS.get(benchmark)
         if allowed is not None:

@@ -65,7 +65,7 @@ if [[ "${FINR1_JUDGE_JSON_MODE:-0}" == "1" ]]; then
   ARGS+=(--judge-json-mode)
 fi
 
-echo "Starting Fin-R1 paper evaluation"
+echo "Starting Fin-R1 evaluation"
 echo "  model: ${MODEL_ID} @ ${MODEL_API_URL}"
 echo "  judge: ${JUDGE_MODEL} @ ${FINR1_JUDGE_API_URL}"
 echo "  judge max_tokens: ${JUDGE_MAX_TOKENS}"

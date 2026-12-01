@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the Fin-R1 paper evaluation against OpenAI-compatible model and judge APIs."""
+"""Run Fin-R1 evaluation against OpenAI-compatible model and judge APIs."""
 
 from __future__ import annotations
 

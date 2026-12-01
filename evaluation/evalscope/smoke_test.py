@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run an offline end-to-end smoke test for the Fin-R1 paper evaluation adapter."""
+"""Offline smoke test for the Fin-R1 evaluation adapter and prepared data."""
 
 from __future__ import annotations
 

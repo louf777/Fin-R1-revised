@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use Fin-R1 or this reproduction, please cite the manuscript."
+message: "If you use this software, please cite the Fin-R1 manuscript."
 type: article
 title: "Fin-R1: A Large Language Model for Financial Reasoning through Reinforcement Learning"
 authors:
@@ -31,12 +31,6 @@ authors:
     given-names: Chengchun
   - family-names: Zhang
     given-names: Liwen
-abstract: >-
-  Fin-R1 is a 7B financial reasoning model. Fin-R1-Data contains 60,091
-  chain-of-thought samples. The model is post-trained with supervised
-  fine-tuning and then Group Relative Policy Optimization (GRPO). This
-  repository is a method-aligned reproduction of that pipeline, not a
-  bit-level rerun of the published checkpoint.
 keywords:
   - large reasoning model
   - supervised fine-tuning
@@ -44,38 +38,3 @@ keywords:
   - finance
 license: Apache-2.0
 repository-code: "https://github.com/louf777/Fin-R1-revised"
-date-released: 2026-07-15
-preferred-citation:
-  type: article
-  title: "Fin-R1: A Large Language Model for Financial Reasoning through Reinforcement Learning"
-  authors:
-    - family-names: Liu
-      given-names: Zhaowei
-    - family-names: Guo
-      given-names: Xin
-    - family-names: Yang
-      given-names: Zhi
-    - family-names: Lou
-      given-names: Fangqi
-    - family-names: Zeng
-      given-names: Lingfeng
-    - family-names: Li
-      given-names: Mengping
-    - family-names: Qi
-      given-names: Qi
-    - family-names: Liu
-      given-names: Zhiqiang
-    - family-names: Han
-      given-names: Yiyang
-    - family-names: Cheng
-      given-names: Dongpo
-    - family-names: Feng
-      given-names: Xingdong
-    - family-names: Wang
-      given-names: Huixia Judy
-    - family-names: Shi
-      given-names: Chengchun
-    - family-names: Zhang
-      given-names: Liwen
-  year: 2026
-  notes: "Manuscript dated 2026-07-15. Official code: https://github.com/SUFE-AIFLM-Lab/Fin-R1"

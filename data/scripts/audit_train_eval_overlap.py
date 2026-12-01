@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail if registered SFT train files still overlap Fin-R1 paper-eval subsets."""
+"""Fail if registered SFT train files still overlap prepared evaluation subsets."""
 
 from __future__ import annotations
 

@@ -1,120 +1,173 @@
-# Fin-R1 Reproduction
+# Fin-R1-revised
 
-论文 *Fin-R1: A Large Language Model for Financial Reasoning through Reinforcement Learning* 的**方法对齐**复现仓库。相关代码发布：[SUFE-AIFLM-Lab/Fin-R1](https://github.com/SUFE-AIFLM-Lab/Fin-R1)。
+金融推理模型训练与评测流水线：SFT → GRPO → vLLM 部署 → EvalScope 评测。
 
-这不是论文 checkpoint 的比特级重跑。对齐边界见 [docs/SCOPE.md](docs/SCOPE.md)。
-
-## 流水线
+## 目录结构
 
 ```text
-Qwen2.5-7B-Instruct
-        │
-        ▼
-SFT（LlamaFactory，9 个去污染数据集，56,914 条）
-        │
-        ▼
-GRPO（verl，仅 FinQA + ConvFinQA；R_format + DashScope qwen-max）
-        │
-        ▼
-五数据集评测（EvalScope finr1_paper_eval v1.4，各 1000）
-        开放题 judge：本地 Qwen2.5-72B-Instruct
+README.md
+models/                 # 模型说明、下载与校验
+data/                   # 评测数据、GRPO 数据、SFT 注册表与预处理
+training/
+  llamafactory/         # SFT 配置与启动脚本
+  verl/                 # GRPO 配置、Reward、启动脚本
+inference/
+  vllm/                 # 模型与 judge 的 vLLM 部署脚本
+evaluation/
+  evalscope/            # 评测配置、Prompt、Benchmark、结果入口
+environment/            # 依赖、安装脚本、Dockerfile、路径模板
+LICENSE
+CITATION.cff
 ```
 
-论文 Table 1 中 Fin-R1 平均分为 **75.2**。那是论文报告值，不是本仓库已经跑完的端到端分数。结果对应关系见 [results/README.md](results/README.md)。
+权重与原始 SFT JSON 不进入 Git，放在你本机的外部目录中，通过 `environment/paths.env` 配置。
 
-| 项目 | 论文 | 本仓库 |
-| --- | --- | --- |
-| SFT 数据 | Fin-R1-Data 60,091，含 FinCUGE | 去污染后 56,914，缺 FinCUGE，无蒸馏链路 |
-| GRPO 数据 | 论文 RL 集 | 仅 FinQA + ConvFinQA |
-| GRPO 准确率 judge | Qwen2.5-Max | DashScope `qwen-max` |
-| 评测 judge | Qwen2.5-72B-Instruct | 本地同一模型 |
-| Finance-Instruct 划分 | 分层 10% | 固定 seed-42 SHA holdout |
-| GRPO 超参 | 主文未披露 | `training/verl/` 中的工程选择 |
-
-Judge 角色不要互换：GRPO 用 `qwen-max`，评测用本地 72B。
-
-## 仓库结构
-
-| 路径 | 内容 |
-| --- | --- |
-| `models/` | 下载与校验脚本（权重不进 Git） |
-| `data/` | 评测 jsonl、GRPO parquet、SFT 注册表、预处理脚本 |
-| `training/llamafactory/` | SFT 配置与启动脚本 |
-| `training/verl/` | GRPO 配置、奖励函数、启动脚本 |
-| `inference/vllm/` | 被测模型与 72B judge 的 vLLM 启动脚本 |
-| `evaluation/evalscope/` | 论文评测适配器、Prompt、运行脚本 |
-| `environment/` | 依赖说明、安装脚本、Dockerfile |
-| `results/` | 论文表与冒烟检查对应说明 |
-| `docs/` | 对齐边界与去污染说明 |
-| `external/` | 权重 / 原始 SFT JSON 的本地占位（忽略提交） |
-| `outputs/` | 训练与评测输出（忽略提交） |
-| `third_party/` | 克隆的 LlamaFactory / verl / EvalScope（忽略提交） |
-
-克隆体积约 **20 MB**，主要是评测 jsonl 与 GRPO parquet。
-
-## 快速开始
+## 0. 准备环境
 
 ```bash
 git clone https://github.com/louf777/Fin-R1-revised.git
 cd Fin-R1-revised
 
 cp environment/paths.env.example environment/paths.env
-# 编辑其中的绝对路径
+# 按下面说明编辑 paths.env 中的绝对路径
 
 python3 -m pip install -r environment/requirements-data.txt
-make install-sft install-verl install-eval   # 或分别 bash environment/install_*.sh
-
-bash models/download_models.sh
-cp data/sft/dataset_info.json "$FINR1_SFT_DATA_DIR"/dataset_info.json
-make audit
+bash environment/install_llamafactory.sh
+bash environment/install_verl.sh
+bash evaluation/evalscope/install.sh
 ```
 
-密钥只放环境变量：
+软件版本与硬件建议见 [environment/README.md](environment/README.md)。
+
+### 配置 `environment/paths.env`
+
+复制模板后，至少填写：
+
+| 变量 | 含义 |
+| --- | --- |
+| `FINR1_BASE_MODEL` | Qwen2.5-7B-Instruct 权重目录 |
+| `FINR1_JUDGE_WEIGHTS` | Qwen2.5-72B-Instruct 权重目录（评测 judge） |
+| `FINR1_SFT_DATA_DIR` | 含 9 个 SFT JSON + `dataset_info.json` 的目录 |
+| `FINR1_SFT_OUTPUT` | SFT 输出目录 |
+| `FINR1_GRPO_MODEL` | GRPO 起始 checkpoint（通常等于 SFT 输出） |
+| `FINR1_GRPO_OUTPUT` / `FINR1_GRPO_OUTPUT_FULL` | GRPO 输出目录 |
+
+若不创建 `paths.env`，脚本会默认使用仓库下的 `external/` 与 `outputs/`。请先把权重和数据放到对应位置，或显式写绝对路径。
+
+密钥只放环境变量，不要写入仓库文件：
 
 ```bash
-export DASHSCOPE_API_KEY=your_dashscope_key
-export FINR1_API_KEY=EMPTY
+export DASHSCOPE_API_KEY=your_key          # GRPO 准确率奖励（DashScope qwen-max）
+export FINR1_API_KEY=EMPTY                 # 本地 vLLM 可填 EMPTY
 export FINR1_JUDGE_API_KEY=EMPTY
 ```
 
-### 复现命令
+## 1. 数据与模型
 
-任一步冒烟失败就停止。
+### 1.1 下载模型
 
 ```bash
+bash models/download_models.sh
+bash models/checksum_identity.sh "$FINR1_BASE_MODEL"
+bash models/checksum_identity.sh "$FINR1_JUDGE_WEIGHTS"
+```
+
+说明见 [models/README.md](models/README.md)。
+
+### 1.2 准备 SFT 数据
+
+1. 将 9 个 SFT JSON 放到 `FINR1_SFT_DATA_DIR`。  
+2. 复制注册表：
+
+```bash
+cp data/sft/dataset_info.json "$FINR1_SFT_DATA_DIR"/dataset_info.json
+```
+
+3. 若需要从原始文件生成去污染训练切分：
+
+```bash
+python3 data/scripts/build_decontaminated_sft.py
 python3 data/scripts/audit_train_eval_overlap.py
+```
 
+评测集与 GRPO parquet 已在 `data/eval/`、`data/grpo/`。细节见 [data/README.md](data/README.md)。
+
+## 2. SFT（LlamaFactory）
+
+```bash
+# 可选：短跑确认环境（2 step）
 CUDA_VISIBLE_DEVICES=0,1,2 bash training/llamafactory/smoke_sft.sh
+
+# 正式训练
 SEED=46 GPU_IDS=0,1,2,3,4,5,6,7 bash training/llamafactory/train.sh
+```
 
+训练结束后，把完整 Hugging Face checkpoint 路径写入 `paths.env` 的 `FINR1_GRPO_MODEL`（需含 `config.json` 与完整权重，不能是仅 LoRA 目录）。
+
+配置与超参见 [training/llamafactory/README.md](training/llamafactory/README.md)。
+
+## 3. GRPO（verl）
+
+```bash
 cd training/verl
-export FINR1_GRPO_MODEL=/path/to/sft_checkpoint
+export DASHSCOPE_API_KEY=your_key
+
+# 配置检查（不启动训练）
 bash run_grpo_from_config.sh grpo_config.env --check
-python3 smoke_test_judge.py
+
+# 正式训练（推荐）
 bash run_grpo_from_config.sh grpo_config_full.env
+```
 
-MODEL_PATH=/path/to/final_checkpoint bash inference/vllm/serve_model.sh
-CUDA_VISIBLE_DEVICES=1,2,3,4 TP_SIZE=4 bash inference/vllm/serve_judge.sh
+- 默认奖励：`rewards/finr1_qwen_max_reward.py`（格式分 + DashScope `qwen-max` 准确分）  
+- Pilot 配置：`grpo_config.env`；正式配置：`grpo_config_full.env`  
+- 换种子：`DATA_SEED=44 bash run_grpo_from_config.sh grpo_config_full.env`
 
+说明见 [training/verl/README.md](training/verl/README.md)。
+
+## 4. vLLM 部署（推理服务）
+
+评测通过 OpenAI 兼容接口访问模型，需先起两个服务。
+
+```bash
+# 被测模型（把路径换成 SFT 或 GRPO 最终权重）
+MODEL_PATH=/path/to/final_checkpoint \
+  CUDA_VISIBLE_DEVICES=0 \
+  bash inference/vllm/serve_model.sh
+# 默认端口 8801，served-model-name=fin-r1-7b
+
+# 评测 judge
+CUDA_VISIBLE_DEVICES=1,2,3,4 TP_SIZE=4 \
+  bash inference/vllm/serve_judge.sh
+# 默认端口 8802，served-model-name=Qwen2.5-72B-Instruct
+```
+
+推理参数与注意点见 [inference/vllm/README.md](inference/vllm/README.md)。  
+评测侧 `FINR1_JUDGE_MAX_TOKENS` 默认 **512**，必须小于 judge 的 `max_model_len`（常见 8192）。
+
+## 5. 评测（EvalScope）
+
+```bash
 cd evaluation/evalscope
 cp eval.env.example eval.env
+# 确认 FINR1_API_URL / FINR1_JUDGE_API_URL 与上面的端口一致
+
+# 可选：离线冒烟（不访问模型，只验证数据与适配器）
 bash smoke_test.sh
+
+# 小流量连通性检查
 FINR1_LIMIT=2 bash run_eval.sh
+
+# 全量 5×1000
 bash run_eval.sh
 ```
 
-正式对比要求每个子集 `Num=1000`。`FINR1_JUDGE_MAX_TOKENS` 保持 512。
+输出目录默认：`evaluation/evalscope/outputs/finr1_paper_eval_<UTC>/`  
+其中 `reports/` 为汇总，`reviews/` 为逐题结果，`predictions/` 为模型输出。  
+正式结果要求每个子集 `Num=1000`。
 
-上传前自检：
+Prompt、打分规则与配置见 [evaluation/evalscope/README.md](evaluation/evalscope/README.md)。
 
-```bash
-make check
-```
+## 许可
 
-## 环境
-
-详见 [environment/README.md](environment/README.md)。已核对：LlamaFactory 0.9.6.dev0、verl 0.10.0.dev、vLLM 0.24.0、EvalScope 适配器 v1.4。
-
-## 许可与引用
-
-Apache-2.0。见 [LICENSE](LICENSE)、[NOTICE](NOTICE)、[CITATION.cff](CITATION.cff)。贡献说明见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+Apache-2.0，见 [LICENSE](LICENSE)、[NOTICE](NOTICE)。引用信息见 [CITATION.cff](CITATION.cff)。

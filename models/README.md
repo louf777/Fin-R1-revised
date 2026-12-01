@@ -1,40 +1,51 @@
-# Models
+# models/
 
-Weights are not stored in git. Download them into the paths set in `environment/paths.env`.
+本目录不存放权重文件。权重下载到 `environment/paths.env` 中配置的目录。
 
-## Public checkpoints
+## 需要的模型
 
-| Role | Model | Params | Default local path | Download |
-| --- | --- | --- | --- | --- |
-| SFT / GRPO base | Qwen2.5-7B-Instruct | 7.61B | `external/models/Qwen2.5-7B-Instruct` | [Hugging Face](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) / [ModelScope](https://www.modelscope.cn/models/Qwen/Qwen2.5-7B-Instruct) |
-| Eval / filtering judge | Qwen2.5-72B-Instruct | 72B | `external/models/Qwen2.5-72B-Instruct` | [Hugging Face](https://huggingface.co/Qwen/Qwen2.5-72B-Instruct) / [ModelScope](https://www.modelscope.cn/models/Qwen/Qwen2.5-72B-Instruct) |
-| GRPO accuracy judge | Qwen2.5-Max | API | DashScope id `qwen-max` | No local weights; set `DASHSCOPE_API_KEY` |
+| 用途 | 模型 | 建议本地目录变量 | 下载 |
+| --- | --- | --- | --- |
+| SFT / GRPO 基座 | Qwen2.5-7B-Instruct | `FINR1_BASE_MODEL` | [Hugging Face](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) / [ModelScope](https://www.modelscope.cn/models/Qwen/Qwen2.5-7B-Instruct) |
+| 评测 judge | Qwen2.5-72B-Instruct | `FINR1_JUDGE_WEIGHTS` | [Hugging Face](https://huggingface.co/Qwen/Qwen2.5-72B-Instruct) / [ModelScope](https://www.modelscope.cn/models/Qwen/Qwen2.5-72B-Instruct) |
+| GRPO 准确率奖励 | DashScope `qwen-max` | 无需本地下载 | 设置 `DASHSCOPE_API_KEY` |
 
-Both Qwen2.5 weight releases are Apache-2.0. Cards report `torch_dtype: bfloat16`.
+许可证均为 Apache-2.0（以模型卡为准）。
+
+## 下载
 
 ```bash
+# 先配置 paths.env 中的 FINR1_BASE_MODEL / FINR1_JUDGE_WEIGHTS
 bash models/download_models.sh
-bash models/checksum_identity.sh "$FINR1_BASE_MODEL"
-bash models/checksum_identity.sh "$FINR1_JUDGE_WEIGHTS"
 ```
 
-## Identity checksums
+未配置时，默认下载到仓库下：
 
-These SHA-256 digests cover config and weight-index files from the laboratory copy. They identify the checkpoint layout; they do not hash every shard. 7B: 4 shards, 15,231,271,888 bytes. 72B: 37 shards, 145,412,519,312 bytes.
+- `external/models/Qwen2.5-7B-Instruct`
+- `external/models/Qwen2.5-72B-Instruct`
 
-| File | Qwen2.5-7B-Instruct | Qwen2.5-72B-Instruct |
+## 校验
+
+配置与权重索引的 SHA-256（用于确认下载的是同一布局，不逐分片校验）：
+
+| 文件 | Qwen2.5-7B-Instruct | Qwen2.5-72B-Instruct |
 | --- | --- | --- |
 | `config.json` | `7463bb0ea78315365e6c6b74de4e73bbcc8359dfb0c5a737584e077d42c0b03c` | `14ca217334fe0fd10148413592d68c99eeb33431ed89c1afa130fee560be2a29` |
 | `generation_config.json` | `3a8f9087e486054c8a4a08dae2e5a3ba62e23da212b5b8c08bc42cb983c3459f` | `ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9` |
 | `model.safetensors.index.json` | `624bf7c47cd12468fdc16e38a47cf4f19e0415b859a223ba3c027eed2f0e1028` | `6c1d85cad4513d35273d05a4c7206c04b4c8aea0ebd35ef2b26cb88ec56dfe66` |
-| `tokenizer_config.json` | `5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583` | same as 7B |
-
-Full shard hashing:
+| `tokenizer_config.json` | `5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583` | 同左 |
 
 ```bash
-bash models/checksum_shards.sh /path/to/model
+bash models/checksum_identity.sh "$FINR1_BASE_MODEL"
+bash models/checksum_identity.sh "$FINR1_JUDGE_WEIGHTS"
+
+# 可选：校验全部 safetensors 分片
+bash models/checksum_shards.sh "$FINR1_BASE_MODEL"
 ```
 
-## Training outputs
+7B：4 个分片，约 15.2 GB。72B：37 个分片，约 145.4 GB。
 
-Write SFT and GRPO checkpoints under `FINR1_SFT_OUTPUT` / `FINR1_GRPO_OUTPUT` (default `outputs/`). GRPO must read a directory with full weights and `config.json`, not a LoRA-only adapter folder.
+## 训练产物
+
+SFT / GRPO 输出目录由 `FINR1_SFT_OUTPUT`、`FINR1_GRPO_OUTPUT` 指定，默认在 `outputs/` 下。  
+给 GRPO 或 vLLM 的路径必须是完整权重目录。

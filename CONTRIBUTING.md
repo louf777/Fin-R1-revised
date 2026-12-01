@@ -1,29 +1,13 @@
 # Contributing
 
-## Before opening a PR
-
-1. Run the offline repository check:
-
 ```bash
 make check
 ```
 
-2. Do not commit:
-   - model weights
-   - `environment/paths.env`
-   - API keys
-   - `third_party/` checkouts
-   - training or evaluation `outputs/`
+不要提交：
 
-3. Keep absolute lab paths out of scripts and public docs. Put machine-specific paths only in the gitignored `environment/paths.env`.
+- 模型权重与 `external/` 数据  
+- `environment/paths.env`、API 密钥  
+- `third_party/`、`.venv/`、`outputs/`  
 
-4. If you change evaluation samples, update `data/eval/manifest.json` and explain why historical scores are no longer comparable.
-
-5. If you change GRPO parquet files, refresh `data/grpo/SHA256SUMS.txt`.
-
-## Coding notes
-
-- SFT launchers live in `training/llamafactory/`.
-- GRPO reward and configs live in `training/verl/`.
-- The paper evaluation adapter is `evaluation/evalscope/adapter/finr1_paper_eval/`.
-- Framework sources are cloned by `environment/install_*.sh` into `third_party/`.
+机器相关路径只写在本地 `paths.env`。改动评测样本时同步更新 `data/eval/manifest.json`；改动 GRPO parquet 时更新 `data/grpo/SHA256SUMS.txt`。

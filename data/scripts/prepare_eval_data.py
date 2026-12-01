@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare the five deterministic local subsets used by Fin-R1 paper evaluation."""
+"""Prepare the five deterministic evaluation subsets under data/eval/."""
 
 from __future__ import annotations
 
@@ -362,16 +362,13 @@ def main() -> None:
     datasets['finance_instruct_500k'] = finance_rows
 
     manifest: dict[str, Any] = {
-        'protocol': 'Fin-R1 JASA Section 5.1 / technical report Section 2.4',
+        'protocol': 'finr1_paper_eval_v1.4',
         'seed': args.seed,
         'sample_cap_per_dataset': SUBSET_SIZE,
-        'paper_disclosure_gap': (
-            'The paper does not disclose exact sample IDs or a stratified split for the requested '
-            'Finance_instruct_SFT.json. This implementation fixes seed 42, removes conflicting and duplicate '
-            'prompts, creates a deterministic 10% holdout, and selects up to 1,000 examples from that holdout. '
-            'Training must use Finance_instruct_SFT_train.json (and Ant_Finance_SFT_train.json / TFNS_SFT_train.json) '
-            'produced by code-revision/scripts/build_decontaminated_sft.py so the evaluation holdout/overlaps are '
-            'excluded from SFT, matching the paper\'s 10% test-subset intent.'
+        'finance_instruct_note': (
+            'Fixed seed: remove conflicting/duplicate prompts, create a deterministic 10% holdout, '
+            'then select up to 1,000 examples. Train with Finance_instruct_SFT_train.json / '
+            'Ant_Finance_SFT_train.json / TFNS_SFT_train.json from build_decontaminated_sft.py.'
         ),
         'finance_instruct_holdout': finance_details,
         'data_quality': {

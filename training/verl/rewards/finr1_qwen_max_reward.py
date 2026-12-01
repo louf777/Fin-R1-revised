@@ -1,9 +1,8 @@
-"""Fin-R1 format + Qwen2.5-Max accuracy reward for verl GRPO.
+"""Format + accuracy reward for Fin-R1 GRPO in verl.
 
-Paper §4.2: R = R_format + R_accuracy, with accuracy judged by Qwen2.5-Max.
-On DashScope OpenAI-compatible API the model id is ``qwen-max``.
-
-The async ``compute_score`` signature is consumed by verl's ``naive`` RewardManager.
+``R = R_format + R_accuracy``. Accuracy is judged by DashScope ``qwen-max``
+(Qwen2.5-Max). The async ``compute_score`` entrypoint is used by verl's
+``naive`` RewardManager.
 """
 
 from __future__ import annotations
@@ -27,7 +26,7 @@ STRICT_FORMAT = re.compile(
 
 ANSWER_BLOCK = re.compile(r"<answer>(.*?)</answer>", flags=re.DOTALL)
 
-# DashScope OpenAI-compatible id for Qwen2.5-Max (paper accuracy judge).
+# DashScope OpenAI-compatible id for Qwen2.5-Max.
 DEFAULT_JUDGE_MODEL = "qwen-max"
 DEFAULT_JUDGE_API_BASE = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 
@@ -218,7 +217,7 @@ def _judge_api_key() -> str:
 
     raise RuntimeError(
         "DASHSCOPE_API_KEY (or JUDGE_API_KEY / *_FILE) is required for "
-        "paper-aligned Qwen2.5-Max accuracy reward"
+        "Qwen2.5-Max accuracy reward"
     )
 
 

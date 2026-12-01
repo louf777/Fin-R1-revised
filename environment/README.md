@@ -1,57 +1,50 @@
-# Environment
+# environment/
 
-Install the three frameworks into separate environments. Their torch stacks may differ.
+## 硬件建议
 
-## Hardware
-
-| Stage | Recommendation |
+| 阶段 | 建议 |
 | --- | --- |
-| SFT | Multi-GPU full finetune; smoke test works on 3 GPUs with ZeRO-3 |
-| Full GRPO | 4×A800 80GB (`grpo_config_full.env`) |
-| Evaluation | One GPU for the 7B server; multiple GPUs for the 72B judge (default TP=4) |
-| Offline eval smoke | CPU only |
+| SFT | 多卡全参；短跑可用 3 卡 ZeRO-3 |
+| GRPO 正式 | 4×80GB 级 GPU（`grpo_config_full.env` 按此设置） |
+| 评测 | 1 卡起被测 7B；多卡起 72B judge（默认 TP=4） |
+| 离线评测冒烟 | 不需要 GPU |
 
-## Validated versions
+## 依赖与安装
 
-| Component | Version | Notes |
-| --- | --- | --- |
-| LlamaFactory | 0.9.6.dev0 | `environment/install_llamafactory.sh` |
-| torch (SFT lab stack) | 2.13.0+cu130 | FlashAttention 2 may need a matching wheel |
-| transformers / DeepSpeed / accelerate / peft | 5.8.0 / 0.18.4 / 1.11.0 / 0.18.1 | observed with the SFT CLI |
-| verl | 0.10.0.dev | `environment/install_verl.sh` |
-| vLLM (GRPO env) | 0.24.0 | torch 2.11.0+cu130 in the lab GRPO env |
-| EvalScope | 0.0.0.dev + adapter v1.4 | Python 3.10–3.12 |
-| pandas / pyarrow | 2.3.3 / 25.0.1 | overlap audit |
-
-Upstream repositories:
-
-- https://github.com/hiyouga/LLaMA-Factory
-- https://github.com/volcengine/verl
-- https://github.com/modelscope/evalscope
-
-Pins and clone refs live in `environment/versions.env`. Installers clone into `third_party/` when a local source is not already set.
-
-## Install
+框架分环境安装，避免 torch 版本互相覆盖。
 
 ```bash
 cp environment/paths.env.example environment/paths.env
-# edit absolute paths
+# 编辑绝对路径
 
 python3 -m pip install -r environment/requirements-data.txt
-bash environment/install_llamafactory.sh
-bash environment/install_verl.sh
-bash evaluation/evalscope/install.sh
-# or: make install-sft install-verl install-eval
+bash environment/install_llamafactory.sh   # → third_party/LLaMA-Factory
+bash environment/install_verl.sh           # → third_party/verl + .venv
+bash evaluation/evalscope/install.sh       # → evaluation/evalscope/.venv
 ```
 
-`environment/paths.env` is gitignored. Without it, scripts default to `./external` and `./outputs` under the repo.
+| 组件 | 已验证版本 |
+| --- | --- |
+| LlamaFactory | 0.9.6.dev0 |
+| verl | 0.10.0.dev |
+| vLLM（GRPO 环境） | 0.24.0 |
+| EvalScope + 适配器 | 0.0.0.dev / `finr1_paper_eval` v1.4 |
+| 数据脚本 | pandas / pyarrow（见 `requirements-data.txt`） |
+
+上游仓库与 clone 分支见 `versions.env`。安装后若路径不是默认 `third_party/`，在 `paths.env` 中设置 `LLAMAFACTORY_SRC`、`VERL_ROOT`、`PYTHON_BIN`、`EVALSCOPE_SRC`。
+
+## 路径约定
+
+- 模板：`paths.env.example`  
+- 本机文件：`paths.env`（gitignore）  
+- 未配置时，脚本默认使用仓库下 `external/`（权重与原始数据）和 `outputs/`（训练产物）
 
 ## Docker
 
-`environment/Dockerfile` builds the evaluation client only. Place an EvalScope checkout at `third_party/evalscope`, then:
+`Dockerfile` 仅构建评测客户端。构建前将 EvalScope 源码放到 `third_party/evalscope`：
 
 ```bash
 docker build -f environment/Dockerfile -t finr1-eval .
 ```
 
-Training and vLLM stay on the host CUDA stack.
+训练与 vLLM 仍在宿主机 CUDA 环境运行。

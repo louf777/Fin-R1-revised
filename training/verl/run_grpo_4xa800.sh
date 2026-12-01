@@ -8,7 +8,7 @@ REPO_ROOT=$(cd -- "${SCRIPT_DIR}/../.." && pwd)
 PYTHON_BIN=${PYTHON_BIN:-python3}
 
 : "${MODEL_PATH:?Set MODEL_PATH to the merged Hugging Face SFT checkpoint}"
-: "${DASHSCOPE_API_KEY:?Set DASHSCOPE_API_KEY for paper-aligned Qwen2.5-Max judge}"
+: "${DASHSCOPE_API_KEY:?Set DASHSCOPE_API_KEY for Qwen2.5-Max judge}"
 export DASHSCOPE_API_KEY
 export JUDGE_API_KEY="${JUDGE_API_KEY:-$DASHSCOPE_API_KEY}"
 

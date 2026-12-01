@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local OpenAI-compatible Qwen2.5-72B-Instruct judge for paper evaluation.
+# Local OpenAI-compatible Qwen2.5-72B-Instruct judge for evaluation.
 set -euo pipefail
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"

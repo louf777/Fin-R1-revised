@@ -1,22 +1,42 @@
-# 推理（vLLM）
+# inference/vllm/
 
-评测不在训练进程里做，而是打 OpenAI 兼容接口。实验室 GRPO 环境中的 vLLM 版本是 **0.24.0**（torch 2.11.0+cu130）。
+用 vLLM 提供 OpenAI 兼容 Chat Completions，供评测与（可选）本地奖励调用。
 
-| 服务 | 脚本 | 默认端口 | 默认模型名 |
+## 服务
+
+| 脚本 | 默认端口 | 默认 served-model-name | 作用 |
 | --- | --- | --- | --- |
-| 被测 Fin-R1 | `serve_model.sh` | 8801 | `fin-r1-7b` |
-| 评测 judge | `serve_judge.sh` | 8802 | `Qwen2.5-72B-Instruct` |
+| `serve_model.sh` | 8801 | `fin-r1-7b` | 被测模型 |
+| `serve_judge.sh` | 8802 | `Qwen2.5-72B-Instruct` | 评测 judge |
+
+## 启动被测模型
 
 ```bash
-MODEL_PATH=/path/to/checkpoint CUDA_VISIBLE_DEVICES=0 \
+# 在 paths.env 中也可设置 FINR1_GRPO_MODEL / FINR1_SERVE_MODEL
+MODEL_PATH=/absolute/path/to/checkpoint \
+  CUDA_VISIBLE_DEVICES=0 \
   bash inference/vllm/serve_model.sh
+```
 
+常用环境变量：`PORT`、`TP_SIZE`、`MAX_MODEL_LEN`、`GPU_MEMORY_UTILIZATION`、`SERVED_MODEL_NAME`、`VLLM_BIN`。
+
+## 启动 judge
+
+```bash
+# 默认读取 FINR1_JUDGE_WEIGHTS
 CUDA_VISIBLE_DEVICES=1,2,3,4 TP_SIZE=4 \
   bash inference/vllm/serve_judge.sh
 ```
 
-被测模型的生成参数不在 vLLM 启动脚本里，而在评测配置中：温度 0.6、`max_tokens=4096`、seed 42。见 `evaluation/evalscope/run_eval.py`。
+显存不足时减小 `TP_SIZE` 并调整 `CUDA_VISIBLE_DEVICES`。
 
-Judge 服务的 `max_model_len` 默认 8192。评测请求的 `FINR1_JUDGE_MAX_TOKENS` 必须明显更小，默认 512。两者相等时，输入预算变成 0，开放题会全部失败。
+## 与评测的衔接
 
-`judge.env.example` 是评测和可选本地奖励共用的端点变量。GRPO 的论文默认奖励不读这个文件，它走 DashScope `qwen-max`。
+1. `evaluation/evalscope/eval.env` 中：  
+   - `FINR1_API_URL=http://127.0.0.1:8801/v1`  
+   - `FINR1_JUDGE_API_URL=http://127.0.0.1:8802/v1`  
+   - `FINR1_MODEL` / `FINR1_JUDGE_MODEL` 必须与 `--served-model-name` 一致  
+2. 被测模型生成参数在 `evaluation/evalscope/run_eval.py`：温度 0.6，`max_tokens=4096`，seed 42。  
+3. Judge 请求 `FINR1_JUDGE_MAX_TOKENS=512`，须明显小于服务端 `max_model_len`。
+
+`judge.env.example` 提供了端点变量别名，可按需 `source`。

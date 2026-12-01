@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
-"""Build SFT train splits that exclude Fin-R1 paper-eval holdouts / overlaps.
+"""Build SFT train splits that exclude evaluation holdouts / overlaps.
 
-Paper logic (§5.1):
-- Finance-Instruct: custom 10% test subset → remove the full deterministic 10% holdout
-  from SFT training (not only the 1,000 evaluation rows).
-- Ant-Finance: randomly sample ≤1,000 for testing → keep the prepared eval subset fixed,
-  remove SFT rows whose question text matches any evaluation question.
-- TFNS: remove the rare exact tweet collision with the valid-split eval subset.
+- Finance-Instruct: drop the full deterministic 10% holdout prompt groups.
+- Ant-Finance: drop SFT rows whose question text matches the prepared eval set.
+- TFNS: drop exact tweet collisions with the prepared eval set.
 
-Writes train JSON next to the original SFT files and a JSON report. Originals are kept.
+Writes ``*_train.json`` next to the original SFT files and a JSON report.
+Originals are kept for evaluation holdout construction.
 """
 
 from __future__ import annotations
@@ -166,7 +164,7 @@ def main() -> None:
     report: dict[str, Any] = {
         'protocol': (
             'Exclude Fin-R1 §5.1 evaluation material from SFT training while keeping '
-            'the prepared evaluation subsets fixed (paper-aligned holdout / sampled test).'
+            'the prepared evaluation subsets fixed.'
         ),
         'seed': args.seed,
         'sft_dir': str(sft_dir),
