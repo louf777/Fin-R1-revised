@@ -1,0 +1,22 @@
+JASA-Reproduction
+Method-aligned reproduction of Fin-R1 (SFT, GRPO, five-dataset evaluation).
+
+The scripts, configuration files, reward functions, and data-preparation code
+written for this reproduction are released under the Apache License, Version 2.0.
+See the LICENSE file.
+
+Third-party software is used unchanged and stays under its own license:
+
+- LLaMA-Factory, https://github.com/hiyouga/LLaMA-Factory, Apache-2.0
+- verl, https://github.com/volcengine/verl, Apache-2.0
+- EvalScope, https://github.com/modelscope/evalscope, Apache-2.0
+
+evaluation/evalscope/adapter/finr1_paper_eval/finr1_paper_eval_adapter.py is
+derived from EvalScope and keeps the original Alibaba / ModelScope copyright
+header.
+
+Qwen2.5-7B-Instruct and Qwen2.5-72B-Instruct weights are not included. Download
+them separately. Their license is Apache-2.0, as stated on the model cards.
+
+This repository does not redistribute the Fin-R1-Data JSON files. Those files
+stay in an external data directory. See data/README.md.

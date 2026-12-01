@@ -1,0 +1,49 @@
+### Fin-R1 SFT smoke placeholders. Launch via smoke_sft.sh.
+model_name_or_path: Qwen/Qwen2.5-7B-Instruct
+trust_remote_code: true
+flash_attn: fa2
+
+stage: sft
+do_train: true
+do_eval: false
+finetuning_type: full
+deepspeed: ds_z3_config.json
+
+dataset_dir: external/data/SFT_data
+dataset: finqa_sft,convfinqa_sft,ant_finance_sft,fincorpus_sft,finpostgrad_sft,financeiq_sft,finance_instruct_sft,quant_trading_instruct_sft,tfns_sft
+template: qwen
+cutoff_len: 2048
+max_samples: 4
+train_on_prompt: false
+packing: false
+overwrite_cache: true
+preprocessing_num_workers: 8
+dataloader_num_workers: 2
+
+output_dir: outputs/sft/smoke_qwen25_7b
+overwrite_output_dir: true
+logging_steps: 1
+save_strategy: "no"
+report_to: none
+use_swanlab: false
+plot_loss: false
+
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 1
+learning_rate: 5.0e-6
+num_train_epochs: 1.0
+max_steps: 2
+lr_scheduler_type: cosine
+warmup_ratio: 0.0
+weight_decay: 0.0
+max_grad_norm: 1.0
+optim: adamw_torch
+
+bf16: true
+fp16: false
+tf32: true
+gradient_checkpointing: true
+
+ddp_find_unused_parameters: false
+seed: 42
+data_seed: 42

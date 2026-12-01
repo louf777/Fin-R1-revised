@@ -1,0 +1,50 @@
+# Local machine config and secrets
+environment/paths.env
+evaluation/evalscope/eval.env
+*.env
+!environment/paths.env.example
+!environment/versions.env
+!evaluation/evalscope/eval.env.example
+!inference/vllm/judge.env.example
+!training/verl/grpo_config.env
+!training/verl/grpo_config_full.env
+
+# Framework checkouts and virtualenvs
+third_party/
+.venv/
+**/.venv/
+
+# Python / editor
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.idea/
+.vscode/
+.DS_Store
+
+# Runtime outputs and weights
+/outputs/**
+!/outputs/
+!/outputs/.gitkeep
+/external/**
+!/external/
+!/external/.gitkeep
+*.sqlite3
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+*.gguf
+
+# Eval / train logs
+evaluation/evalscope/outputs/
+training/verl/outputs/
+*.log
+
+# Optional human-readable GRPO dumps (parquet is the source of truth in git)
+# Uncomment the next two lines if you want a smaller clone and only keep parquet:
+# data/grpo/train.jsonl
+# data/grpo/val.jsonl

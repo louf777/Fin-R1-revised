@@ -1,0 +1,83 @@
+{
+  "finqa_sft": {
+    "file_name": "FinQA_SFT.json",
+    "formatting": "alpaca",
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "response": "output"
+    }
+  },
+  "convfinqa_sft": {
+    "file_name": "Convfinqa_SFT.json",
+    "formatting": "alpaca",
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "response": "output"
+    }
+  },
+  "ant_finance_sft": {
+    "file_name": "Ant_Finance_SFT_train.json",
+    "formatting": "alpaca",
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "response": "output"
+    }
+  },
+  "fincorpus_sft": {
+    "file_name": "FinCorpus_SFT.json",
+    "formatting": "alpaca",
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "response": "output"
+    }
+  },
+  "finpostgrad_sft": {
+    "file_name": "FinPostgrad_SFT.json",
+    "formatting": "alpaca",
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "response": "output"
+    }
+  },
+  "financeiq_sft": {
+    "file_name": "FinanceIQ_SFT.json",
+    "formatting": "alpaca",
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "response": "output"
+    }
+  },
+  "finance_instruct_sft": {
+    "file_name": "Finance_instruct_SFT_train.json",
+    "formatting": "alpaca",
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "response": "output"
+    }
+  },
+  "quant_trading_instruct_sft": {
+    "file_name": "Quant_Trading_Instruct_SFT.json",
+    "formatting": "alpaca",
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "response": "output"
+    }
+  },
+  "tfns_sft": {
+    "file_name": "TFNS_SFT_train.json",
+    "formatting": "alpaca",
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "response": "output"
+    }
+  }
+}

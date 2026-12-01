@@ -1,0 +1,79 @@
+### Placeholder paths. Always launch via train.sh / smoke_sft.sh so that
+### model_name_or_path, dataset_dir, deepspeed, output_dir and seed are overridden.
+
+### model
+model_name_or_path: Qwen/Qwen2.5-7B-Instruct
+trust_remote_code: true
+flash_attn: fa2
+
+### training method
+stage: sft
+do_train: true
+do_eval: false
+finetuning_type: full
+deepspeed: ds_z3_config.json
+
+### dataset
+dataset_dir: external/data/SFT_data
+dataset: finqa_sft,convfinqa_sft,ant_finance_sft,fincorpus_sft,finpostgrad_sft,financeiq_sft,finance_instruct_sft,quant_trading_instruct_sft,tfns_sft
+template: qwen
+cutoff_len: 15000
+train_on_prompt: false
+packing: false
+overwrite_cache: true
+preprocessing_num_workers: 16
+dataloader_num_workers: 8
+
+### validation
+val_size: 0.1
+per_device_eval_batch_size: 1
+eval_strategy: steps
+eval_steps: 50
+
+### output
+output_dir: outputs/sft/qwen25_7b_full_sft
+overwrite_output_dir: false
+logging_steps: 5
+save_strategy: steps
+save_steps: 50
+save_total_limit: 10
+save_only_model: false
+plot_loss: true
+
+### SwanLab
+report_to: none
+use_swanlab: false
+swanlab_project: finr1-sft
+swanlab_run_name: qwen25-7b-full-sft
+swanlab_mode: cloud
+swanlab_logdir: outputs/sft/qwen25_7b_full_sft
+
+### optimizer
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 5.0e-6
+num_train_epochs: 2.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.1
+max_grad_norm: 1.0
+optim: adamw_torch_fused
+
+### precision and memory
+bf16: true
+fp16: false
+tf32: true
+gradient_checkpointing: true
+
+### distributed
+ddp_find_unused_parameters: false
+ddp_timeout: 180000000
+
+### best checkpoint
+load_best_model_at_end: true
+metric_for_best_model: eval_loss
+greater_is_better: false
+
+### reproducibility
+seed: 46
+data_seed: 46

@@ -1,0 +1,72 @@
+{
+  "protocol": "Fin-R1 JASA Section 5.1 / technical report Section 2.4",
+  "seed": 42,
+  "sample_cap_per_dataset": 1000,
+  "paper_disclosure_gap": "The paper does not disclose exact sample IDs or a split for the requested Finance_instruct_SFT.json. This implementation fixes seed 42, removes conflicting and duplicate prompts, creates a deterministic 10% holdout, and selects up to 1,000 examples from that holdout.",
+  "finance_instruct_holdout": {
+    "source_file": "Finance_instruct_SFT.json",
+    "source_sha256": "32c9b5391437edf83e30c519d1d6e082db95d4fbd76e6ca379a7e1b274ad3f57",
+    "source_rows": 11300,
+    "invalid_rows_excluded": 0,
+    "unique_prompt_groups": 10529,
+    "conflicting_prompt_groups_excluded": 159,
+    "conflicting_rows_excluded": 334,
+    "same_answer_duplicate_rows_deduplicated": 596,
+    "clean_unique_rows": 10370,
+    "holdout_rows": 1037,
+    "holdout_fraction_of_clean_unique": 0.1,
+    "evaluation_rows": 1000,
+    "reference_extraction": "last boxed value in final answer block, otherwise final answer block",
+    "selection": "seeded SHA-256 ranking without replacement"
+  },
+  "data_quality": {
+    "ant_finance_conflicting_prompt_rows_excluded": 2
+  },
+  "subsets": {
+    "finqa": {
+      "rows": 1000,
+      "file": "finqa_test.jsonl",
+      "sha256": "50d9da0978eba60bb3ed7c8624cac4ec74a1731275e942cafd6d135793fb0158",
+      "source_splits": {
+        "test": 1000
+      },
+      "unique_prompts": 995
+    },
+    "convfinqa": {
+      "rows": 1000,
+      "file": "convfinqa_test.jsonl",
+      "sha256": "cfe95911a53cac0949a25e2a5af651e0bb4b329a45309af77cb6886dbb906a72",
+      "source_splits": {
+        "dev_turn": 1000
+      },
+      "unique_prompts": 998
+    },
+    "ant_finance": {
+      "rows": 1000,
+      "file": "ant_finance_test.jsonl",
+      "sha256": "4ce1b21f6a6280f38d9f6456176b2b00c7fe88749198976e9f103ec8feaafa7d",
+      "source_splits": {
+        "public_labeled": 1000
+      },
+      "unique_prompts": 1000
+    },
+    "tfns": {
+      "rows": 1000,
+      "file": "tfns_test.jsonl",
+      "sha256": "341941f244b62cce4e5e2c9c74d86efd9491be3e22c1a65e2090704bb6b134e8",
+      "source_splits": {
+        "valid": 1000
+      },
+      "unique_prompts": 1000
+    },
+    "finance_instruct_500k": {
+      "rows": 1000,
+      "file": "finance_instruct_500k_test.jsonl",
+      "sha256": "9c493da819c130441079b8904b8a1ff80410f933883ac843839b817ff0d20d0b",
+      "source_splits": {
+        "sft_deduplicated_10pct_holdout": 1000
+      },
+      "unique_prompts": 1000
+    }
+  }
+}
