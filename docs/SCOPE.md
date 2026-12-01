@@ -9,7 +9,7 @@
 
 ## SFT 与论文对齐结论（摘要）
 
-- `FINR1_SFT_DATA_DIR` 下 9 个数据集已注册（本机路径见 `docs/LAB_SETUP.md`）。
+- `FINR1_SFT_DATA_DIR` 下 9 个数据集已注册（路径写在本地 `environment/paths.env`）。
 - **正式训练文件（去污染）**：`Finance_instruct_SFT_train.json` / `Ant_Finance_SFT_train.json` / `TFNS_SFT_train.json`（合计 **56,914**；仍缺 FinCUGE ≈2k，相对论文 60,091）。详见 `notes/DATA_DECONTAMINATION.md`。
 - 冒烟：`training/llamafactory/smoke_sft.sh`（registry + overlap audit + `max_steps=2`）。
 - 方法可对齐：基座 Qwen2.5-7B-Instruct、全参 SFT、CE on response、`<think>/<answer>`；超参主文未披露。

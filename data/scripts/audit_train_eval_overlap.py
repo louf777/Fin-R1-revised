@@ -93,7 +93,21 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    info = json.loads((args.sft_dir / 'dataset_info.json').read_text(encoding='utf-8'))
+    if not args.sft_dir.is_dir():
+        print(
+            f'SFT directory not found: {args.sft_dir}\n'
+            'Set FINR1_SFT_DATA_DIR in environment/paths.env, or pass --sft-dir.',
+            file=sys.stderr,
+        )
+        return 2
+    info_path = args.sft_dir / 'dataset_info.json'
+    if not info_path.is_file():
+        print(
+            f'Missing {info_path}. Copy data/sft/dataset_info.json into the SFT directory first.',
+            file=sys.stderr,
+        )
+        return 2
+    info = json.loads(info_path.read_text(encoding='utf-8'))
     evals = {
         path.stem.replace('_test', ''): [
             json.loads(line)

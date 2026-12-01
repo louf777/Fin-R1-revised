@@ -37,9 +37,11 @@ Pins and clone refs live in `environment/versions.env`. Installers clone into `t
 cp environment/paths.env.example environment/paths.env
 # edit absolute paths
 
+python3 -m pip install -r environment/requirements-data.txt
 bash environment/install_llamafactory.sh
 bash environment/install_verl.sh
 bash evaluation/evalscope/install.sh
+# or: make install-sft install-verl install-eval
 ```
 
 `environment/paths.env` is gitignored. Without it, scripts default to `./external` and `./outputs` under the repo.

@@ -1,7 +1,7 @@
 # Fin-R1 训练/评测去污染修改说明
 
 日期：2026-12-01  
-范围：`JASA-Reproduction` + `FINR1_SFT_DATA_DIR`（本机示例见 `docs/LAB_SETUP.md`）
+范围：`JASA-Reproduction` + `FINR1_SFT_DATA_DIR`（本机路径写在 gitignored 的 `environment/paths.env`）
 
 ## 1. 问题与论文逻辑
 

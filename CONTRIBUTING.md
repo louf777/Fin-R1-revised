@@ -5,7 +5,7 @@
 1. Run the offline repository check:
 
 ```bash
-bash scripts/check_repo.sh
+make check
 ```
 
 2. Do not commit:

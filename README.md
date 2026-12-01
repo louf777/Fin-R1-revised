@@ -45,12 +45,12 @@ Judge 角色不要互换：GRPO 用 `qwen-max`，评测用本地 72B。
 | `evaluation/evalscope/` | 论文评测适配器、Prompt、运行脚本 |
 | `environment/` | 依赖说明、安装脚本、Dockerfile |
 | `results/` | 论文表与冒烟检查对应说明 |
-| `docs/` | 对齐边界、去污染、可选本机备注 |
+| `docs/` | 对齐边界与去污染说明 |
 | `external/` | 权重 / 原始 SFT JSON 的本地占位（忽略提交） |
 | `outputs/` | 训练与评测输出（忽略提交） |
 | `third_party/` | 克隆的 LlamaFactory / verl / EvalScope（忽略提交） |
 
-克隆体积约 **40 MB**，主要是评测 jsonl 和 GRPO parquet。
+克隆体积约 **20 MB**，主要是评测 jsonl 与 GRPO parquet。
 
 ## 快速开始
 
@@ -61,13 +61,12 @@ cd Fin-R1-revised
 cp environment/paths.env.example environment/paths.env
 # 编辑其中的绝对路径
 
-bash environment/install_llamafactory.sh
-bash environment/install_verl.sh
-bash evaluation/evalscope/install.sh
+python3 -m pip install -r environment/requirements-data.txt
+make install-sft install-verl install-eval   # 或分别 bash environment/install_*.sh
 
 bash models/download_models.sh
 cp data/sft/dataset_info.json "$FINR1_SFT_DATA_DIR"/dataset_info.json
-python3 data/scripts/audit_train_eval_overlap.py
+make audit
 ```
 
 密钥只放环境变量：
@@ -109,7 +108,7 @@ bash run_eval.sh
 上传前自检：
 
 ```bash
-bash scripts/check_repo.sh
+make check
 ```
 
 ## 环境

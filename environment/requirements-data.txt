@@ -1,0 +1,3 @@
+# Lightweight deps for data/scripts/* on a stock Python 3.10+ interpreter.
+pandas>=2.0
+pyarrow>=14

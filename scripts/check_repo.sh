@@ -12,7 +12,6 @@ hits="$(rg -n '/mdr5/|/ky200t/' \
   --glob '!**/.git/**' \
   --glob '!data/eval/**' \
   --glob '!data/grpo/**' \
-  --glob '!docs/LAB_SETUP.md' \
   --glob '!environment/paths.env' \
   --glob '!scripts/check_repo.sh' \
   --glob '!*.jsonl' \

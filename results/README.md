@@ -1,10 +1,10 @@
 # 结果
 
-这里记录论文发表的数字，以及本仓库已经完成的检查。完整 SFT → GRPO → 五集评测的新分数还没有产生。
+这里记录论文发表的数字、本仓库冒烟检查，以及评测报告字段说明。完整 SFT → GRPO → 五集评测的新分数需要你本地跑完后再填。
 
 ## 论文 Table 1
 
-百分制准确率。Fin-R1 平均 75.2，在表中排第二，FinQA 和 ConvFinQA 为表内最高。
+百分制准确率。Fin-R1 平均 75.2。
 
 | 模型 | 参数量 | FinQA | ConvFinQA | Ant-Finance | TFNS | Finance-Instruct-500k | 平均 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -34,23 +34,26 @@
 | Fin-R1-SFT | SFT checkpoint 起在 8801 端口后的五子集报告 |
 | Fin-R1 | GRPO 正式 checkpoint 的五子集报告 |
 | Fin-R1-Zero | 本仓库没有“跳过 SFT、直接 GRPO”的配置 |
-| 每个子集分数 | `reports` 中该子集的 accuracy |
+| 每个子集分数 | `reports/<model>/finr1_paper_eval.json` 中该子集 accuracy |
 | 平均分 | 报告里的 `OVERALL`，五个子集非加权平均 |
 
-样本 id 与论文未公开的测试名单不一定相同。GRPO 只用了两个数据集。因此即使 `Num=1000`，也应写成“协议对齐评测”，而不是“复现了 Table 1 的 75.2”。
+字段示意见 [`examples/finr1_paper_eval.schema.example.json`](examples/finr1_paper_eval.schema.example.json)。真实运行还会写出 `reviews/`、`predictions/`、`configs/`。
 
-## 2026-12-01 已通过的检查
+## 报告使用规则
 
-这些检查验证流程可以跑通，不产生论文分数。
+1. 每个子集必须 `Num=1000`，否则分数不可与论文表对比。  
+2. EvalScope 可能输出 `[0,1]` 区间；论文表是百分制，需要 ×100。  
+3. 离线 `smoke_test.sh` 的 MockLLM 分数不是模型准确率。  
+4. GRPO 仅 FinQA+ConvFinQA，样本 ID 也可能与论文未公开名单不同；报告时写“协议对齐评测”。
+
+## 已通过的流水线检查
 
 | 检查 | 结果 |
 | --- | --- |
-| 训练 / 评测重叠审计 | 通过，Finance / Ant / TFNS / FinQA / RL 重叠为 0 |
-| SFT 冒烟，ZeRO-3，3 GPU，`max_steps=2` | 通过 |
+| 训练 / 评测重叠审计 | 通过 |
+| SFT 冒烟（ZeRO-3，`max_steps=2`） | 通过（实验室联调） |
 | 评测离线冒烟 | 通过 |
-| GRPO 格式奖励 | 通过 |
-| `run_grpo_from_config.sh grpo_config.env --check` | 通过 |
-| GRPO token 长度 | 通过，`over_limit=0`，train parquet 最长 3660，上限 4096 |
-| 真实评测 `limit=1`，7B 在 8801，72B judge 在 8802 | 通过。当时被测模型是基座 Qwen2.5-7B-Instruct，不是 Fin-R1 |
+| GRPO 格式奖励 / `--check` / token 长度 | 通过 |
+| 真实评测 `limit=1`（基座 7B + 本地 72B judge） | 通过；当时不是 Fin-R1 训练产物 |
 
-那次在线冒烟在把 judge `max_tokens` 从 8192 改成 512 之后才成功。正式评测沿用 512。
+正式复现分数需用去污染数据重新完整跑完 SFT → GRPO → 五集评测后再写入本目录。

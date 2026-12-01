@@ -44,7 +44,6 @@ evaluation/evalscope/outputs/
 training/verl/outputs/
 *.log
 
-# Optional human-readable GRPO dumps (parquet is the source of truth in git)
-# Uncomment the next two lines if you want a smaller clone and only keep parquet:
-# data/grpo/train.jsonl
-# data/grpo/val.jsonl
+# Human-readable GRPO dumps are rebuilt locally; parquet is the source of truth.
+data/grpo/train.jsonl
+data/grpo/val.jsonl

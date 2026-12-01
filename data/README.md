@@ -8,7 +8,7 @@ Evaluation sets and GRPO training files ship in this repository. Raw SFT JSON st
 | --- | --- |
 | `sft/dataset_info.json` | LlamaFactory registry. Training must use the three `*_train.json` files |
 | `eval/` | Five subsets × 1000 rows + `manifest.json` |
-| `grpo/` | FinQA + ConvFinQA verl parquet / JSONL / quarantine / SHA-256 |
+| `grpo/` | FinQA + ConvFinQA verl parquet（训练用）、quarantine、audit 与 SHA-256 |
 | `scripts/` | Decontamination, overlap audit, eval/GRPO rebuild helpers |
 
 ## SFT (external)
@@ -53,10 +53,11 @@ Do not regenerate these files mid-comparison.
 
 ## GRPO (in repo)
 
-`data/grpo/train.parquet` and `val.parquet` are the files verl reads.
+`data/grpo/train.parquet` and `val.parquet` are the files verl reads. Human-readable JSONL dumps are intentionally not shipped; rebuild them with `prepare_grpo_data.py` if you need inspection copies.
 
 ```bash
-cd data/grpo && sha256sum -c SHA256SUMS.txt
+python3 -m pip install -r environment/requirements-data.txt
+(cd data/grpo && sha256sum -c SHA256SUMS.txt)
 ```
 
 Rebuilding requires `FINR1_RAW_DATA_ROOT` with:
